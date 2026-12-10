@@ -1,0 +1,18 @@
+# Bí mật
+.env
+Cloudinary.conf
+
+# Môi trường Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# File sinh ra khi chạy app
+static/uploads/
+temp_upload.jpg
+
+# Cấu hình cục bộ
+.claude/
+.vscode/
+.idea/

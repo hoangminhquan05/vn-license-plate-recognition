@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập Admin - AutoPlate AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/admin.css">
+</head>
+<body class="login-body">
+    <div class="background-animation">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <div class="login-container">
+        <div class="login-card glass-panel animate-fade-in">
+            <div class="login-header">
+                <div class="logo">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <h2>AutoPlate <span>Admin</span></h2>
+                </div>
+                <p>Hệ thống Quản trị & Thống kê Nhận diện Biển số</p>
+            </div>
+
+            <form id="login-form" class="login-form">
+                <div class="alert-box error hidden" id="error-alert">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span id="error-msg">Tên đăng nhập hoặc mật khẩu sai!</span>
+                </div>
+                
+                <div class="alert-box success hidden" id="success-alert">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>Đăng nhập thành công! Đang chuyển hướng...</span>
+                </div>
+
+                <div class="input-group">
+                    <label for="username">Tên tài khoản</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-user input-icon"></i>
+                        <input type="text" id="username" placeholder="Nhập tên tài khoản..." required autocomplete="username">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="password">Mật khẩu</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-lock input-icon"></i>
+                        <input type="password" id="password" placeholder="Nhập mật khẩu..." required autocomplete="current-password">
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn" id="login-btn">
+                    <span>Đăng nhập</span>
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                </button>
+            </form>
+            
+            <div class="login-footer">
+                <a href="/" class="back-home-link">
+                    <i class="fa-solid fa-arrow-left"></i> Quay lại trang chủ
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ thống Nhận diện Biển số xe</title>
+    <!-- Use relative paths so it works if opened directly or via Flask -->
+    <link rel="stylesheet" href="../static/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="background-animation">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <div class="app-container">
+        <header>
+            <div class="logo">
+                <i class="fa-solid fa-car-side"></i>
+                <h1>AutoPlate <span>AI</span></h1>
+            </div>
+            <p>Hệ thống nhận diện & đọc biển số xe thông minh</p>
+        </header>
+
+        <main class="glass-panel">
+            <div class="tabs-container">
+                <button class="tab-btn active" data-tab="tab-image">
+                    <i class="fa-solid fa-image"></i> Nhận diện bằng hình ảnh
+                </button>
+                <button class="tab-btn" data-tab="tab-video">
+                    <i class="fa-solid fa-video"></i> Nhận diện bằng video
+                </button>
+                <button class="tab-btn" data-tab="tab-realtime">
+                    <i class="fa-solid fa-camera"></i> Nhận diện thời gian thực
+                </button>
+            </div>
+
+            <div class="tab-content-container">
+                <!-- Tab 1: Image -->
+                <div class="tab-content active" id="tab-image">
+                    <div class="upload-area" id="image-upload-area">
+                        <input type="file" id="image-input" accept="image/*" hidden>
+                        <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                        <h3>Tải ảnh lên hoặc kéo thả vào đây</h3>
+                        <p>Hỗ trợ định dạng: JPG, PNG, JPEG</p>
+                        <button class="action-btn" onclick="document.getElementById('image-input').click()">
+                            <i class="fa-solid fa-folder-open"></i> Chọn ảnh
+                        </button>
+                    </div>
+
+                    <div class="result-area hidden" id="image-result-area">
+                        <div class="preview-box">
+                            <h4><i class="fa-solid fa-image"></i> Ảnh Gốc</h4>
+                            <div class="img-container">
+                                <img id="image-preview" src="" alt="Preview">
+                            </div>
+                        </div>
+                        <div class="preview-box">
+                            <h4><i class="fa-solid fa-microchip"></i> Kết quả nhận diện</h4>
+                            <div class="img-container">
+                                <div class="processing-overlay" id="image-processing">
+                                    <div class="spinner"></div>
+                                    <p>Đang phân tích...</p>
+                                </div>
+                                <img id="image-result" src="" alt="Result" class="hidden">
+                            </div>
+                            <div class="plate-info hidden" id="image-plate-info">
+                                <div class="info-row">
+                                    <span class="label">Loại xe:</span>
+                                    <span class="plate-number" id="image-vehicle-text">...</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="label">Biển số:</span>
+                                    <span style="display: flex; align-items: center; gap: 10px;">
+                                        <span class="plate-number" id="image-plate-text">...</span>
+                                        <button class="speaker-btn hidden" id="speak-image-plate-btn"
+                                            title="Đọc biển số AI"
+                                            style="background: rgba(59, 130, 246, 0.2); border: 1px solid rgba(59, 130, 246, 0.4); color: #60a5fa; padding: 6px 10px; border-radius: 6px; cursor: pointer; transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 6px; font-family: inherit; font-size: 0.85rem;"><i
+                                                class="fa-solid fa-volume-high"></i> Đọc biển số</button>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Image Summary Section -->
+                    <div class="video-summary-container hidden" id="image-summary"
+                        style="margin-top: 25px; padding: 20px; background: rgba(255, 255, 255, 0.05); border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.1); width: 100%; box-sizing: border-box;">
+                        <h4
+                            style="margin-bottom: 15px; color: #4facfe; font-size: 1.1rem; display: flex; align-items: center; gap: 10px;">
+                            <i class="fa-solid fa-list-check"></i> Thống kê phương tiện nhận diện được trong ảnh
+                        </h4>
+                        <div id="image-summary-content"
+                            style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px;">
+                            <!-- Content injected by JS -->
+                        </div>
+                    </div>
+
+                    <div class="action-footer hidden" id="image-action-footer"
+                        style="display: flex; justify-content: center; align-items: center; width: 100%; margin-top: 20px; gap: 15px;">
+                        <button class="action-btn outline-btn" id="reset-image-btn">
+                            <i class="fa-solid fa-rotate-left"></i> Thử ảnh khác
+                        </button>
+                        <button class="action-btn" id="lookup-violation-btn">
+                            <i class="fa-solid fa-search"></i> Tra cứu phạt nguội
+                        </button>
+                    </div>
+
+                    <!-- Form Tra cứu phạt nguội -->
+                    <div class="violation-lookup-container hidden" id="violation-lookup-form"
+                        style="margin-top: 20px; padding: 20px; background: rgba(255, 255, 255, 0.05); border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.1);">
+                        <h4
+                            style="margin-bottom: 15px; color: white; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
+                            <i class="fa-solid fa-file-invoice-dollar"></i> Thông tin Tra cứu phạt nguội
+                        </h4>
+                        <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                            <div style="flex: 1; min-width: 200px;">
+                                <label for="lookup-vehicle-type"
+                                    style="display: block; margin-bottom: 5px; font-size: 0.9rem; color: rgba(255, 255, 255, 0.7);">Loại
+                                    xe</label>
+                                <select id="lookup-vehicle-type"
+                                    style="width: 100%; padding: 10px 15px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(0, 0, 0, 0.2); color: white; outline: none; font-family: inherit; box-sizing: border-box; cursor: pointer;">
+                                    <option value="" disabled selected style="color: black;">Chọn loại xe</option>
+                                    <option value="motorbike" style="color: black;">Xe máy</option>
+                                    <option value="car" style="color: black;">Ô tô</option>
+                                </select>
+                            </div>
+                            <div style="flex: 1; min-width: 200px;">
+                                <label for="lookup-plate-number"
+                                    style="display: block; margin-bottom: 5px; font-size: 0.9rem; color: rgba(255, 255, 255, 0.7);">Biển
+                                    số xe</label>
+                                <input type="text" id="lookup-plate-number"
+                                    style="width: 100%; padding: 10px 15px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(0, 0, 0, 0.2); color: white; outline: none; font-family: inherit; font-weight: bold; letter-spacing: 1px; box-sizing: border-box;">
+                            </div>
+                        </div>
+
+                        <!-- Captcha Area -->
+                        <div style="margin-top: 15px; display: flex; gap: 15px; align-items: flex-end; flex-wrap: wrap;"
+                            id="captcha-container">
+                            <div style="flex: 1; min-width: 200px;">
+                                <label for="lookup-captcha"
+                                    style="display: block; margin-bottom: 5px; font-size: 0.9rem; color: rgba(255, 255, 255, 0.7);">Mã
+                                    xác minh <i class="fa-solid fa-rotate-right" id="refresh-captcha-btn"
+                                        style="cursor: pointer; margin-left: 5px;" title="Tải lại mã"></i></label>
+                                <input type="text" id="lookup-captcha"
+                                    style="width: 100%; padding: 10px 15px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(0, 0, 0, 0.2); color: white; outline: none; font-family: inherit; box-sizing: border-box;"
+                                    placeholder="Nhập mã bên phải...">
+                            </div>
+                            <div
+                                style="height: 42px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.2); background: white; width: 140px; position: relative;">
+                                <img id="captcha-img" src="" alt="Captcha"
+                                    style="width: 100%; height: 100%; object-fit: cover; display: none;">
+                                <div id="captcha-loading"
+                                    style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #333;">
+                                    <i class="fa-solid fa-spinner fa-spin"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Hidden inputs for lookup -->
+                        <input type="hidden" id="lookup-nonce">
+                        <input type="hidden" id="lookup-session-id">
+
+                        <button class="action-btn" id="submit-lookup-btn"
+                            style="margin-top: 20px; width: 100%; justify-content: center;">
+                            <i class="fa-solid fa-paper-plane"></i> Gửi Tra cứu
+                        </button>
+
+                        <div id="violation-result-display" style="margin-top: 20px; color: white;"></div>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Video -->
+                <div class="tab-content" id="tab-video">
+                    <div class="upload-area" id="video-upload-area">
+                        <input type="file" id="video-input" accept="video/*,.mp4,.avi,.webm,.mov" hidden>
+                        <i class="fa-solid fa-film upload-icon"></i>
+                        <h3>Tải video lên hoặc kéo thả vào đây</h3>
+                        <p>Hỗ trợ định dạng: MP4, AVI, WEBM, MOV</p>
+                        <button class="action-btn" onclick="document.getElementById('video-input').click()">
+                            <i class="fa-solid fa-folder-open"></i> Chọn video
+                        </button>
+                    </div>
+
+                    <div class="result-area hidden" id="video-result-area">
+                        <div class="preview-box video-box">
+                            <h4><i class="fa-solid fa-file-video"></i> Video Gốc</h4>
+                            <div class="video-container">
+                                <video id="video-input-preview" controls class="hidden"></video>
+                            </div>
+                        </div>
+                        <div class="preview-box video-box">
+                            <h4><i class="fa-solid fa-play-circle"></i> Kết quả Nhận diện</h4>
+                            <div class="video-container">
+                                <div class="processing-overlay hidden" id="video-processing">
+                                    <div class="spinner"></div>
+                                    <p>Đang xử lý video bằng AI...</p>
+                                </div>
+                                <video id="video-result-preview" controls class="hidden"></video>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Video Summary Section -->
+                    <div class="video-summary-container hidden" id="video-summary"
+                        style="margin-top: 25px; padding: 20px; background: rgba(255, 255, 255, 0.05); border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.1); width: 100%; box-sizing: border-box;">
+                        <h4
+                            style="margin-bottom: 15px; color: #4facfe; font-size: 1.1rem; display: flex; align-items: center; gap: 10px;">
+                            <i class="fa-solid fa-list-check"></i> Thống kê phương tiện nhận diện được
+                        </h4>
+                        <div id="video-summary-content"
+                            style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px;">
+                            <!-- Content injected by JS -->
+                        </div>
+                    </div>
+
+                    <div class="action-footer hidden" id="video-action-footer"
+                        style="display: flex; justify-content: center; align-items: center; width: 100%; margin-top: 20px;">
+                        <button class="action-btn outline-btn" id="reset-video-btn">
+                            <i class="fa-solid fa-rotate-left"></i> Thử video khác
+                        </button>
+                        <a href="#" class="action-btn" id="download-video-btn" download>
+                            <i class="fa-solid fa-download"></i> Tải xuống video
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Realtime -->
+                <div class="tab-content" id="tab-realtime">
+                    <div class="realtime-header">
+                        <p>Sử dụng camera của thiết bị để nhận diện biển số theo thời gian thực. <br>
+                            <span class="highlight-text"><i class="fa-solid fa-circle-info"></i> Vui lòng giữ biển số
+                                thẳng và ổn định trong khung hình để hệ thống nhận diện chính xác hơn.</span>
+                        </p>
+                        <div class="realtime-controls">
+                            <button class="action-btn" id="start-camera-btn">
+                                <i class="fa-solid fa-power-off"></i> Bật Camera
+                            </button>
+                            <button class="action-btn danger-btn hidden" id="stop-camera-btn">
+                                <i class="fa-solid fa-stop"></i> Tắt Camera
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="result-area video-layout">
+                        <div class="preview-box video-box">
+                            <h4><i class="fa-solid fa-video"></i> Camera Stream</h4>
+                            <div class="camera-view" style="position: relative;">
+                                <div class="camera-placeholder" id="camera-placeholder">
+                                    <i class="fa-solid fa-video-slash"></i>
+                                    <p>Camera đang tắt</p>
+                                </div>
+                                <video id="camera-feed" autoplay playsinline class="hidden"
+                                    style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; z-index: 1;"></video>
+                                <canvas id="camera-canvas" class="hidden"
+                                    style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; z-index: 2; pointer-events: none;"></canvas>
+                                <img id="camera-result" class="hidden"
+                                    style="display: none !important;">
+                            </div>
+                        </div>
+                        <div class="plate-log-box">
+                            <h4><i class="fa-solid fa-clock-rotate-left"></i> Lịch sử nhận diện</h4>
+                            <div class="plate-log">
+                                <ul id="realtime-log-list">
+                                    <li class="empty-log">Đang chờ bật camera...</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>&copy; 2026 Đồ Án Chuyên Ngành 1- Nhận diện & Đọc biển số xe</p>
+        </footer>
+    </div>
+
+    <!-- Use relative paths so it works if opened directly or via Flask -->
+    <script src="../static/js/script.js"></script>
+</body>
+
+</html>

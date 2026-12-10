@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - AutoPlate AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/admin.css">
+    <!-- Chart.js CDN for beautiful interactive statistics charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="dashboard-body">
+    <div class="background-animation">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- Sidebar or Header -->
+        <header class="dashboard-header glass-panel animate-slide-down">
+            <div class="header-logo">
+                <i class="fa-solid fa-gauge-high"></i>
+                <h2>AutoPlate <span>Dashboard</span></h2>
+            </div>
+            <div class="header-user-actions">
+                <span class="user-welcome"><i class="fa-solid fa-circle-user"></i> Xin chào, <strong
+                        id="admin-user-display">Admin</strong></span>
+                <a href="/" class="header-btn home-btn"><i class="fa-solid fa-house"></i> Trang chủ</a>
+                <button id="logout-btn" class="header-btn logout-btn"><i class="fa-solid fa-right-from-bracket"></i>
+                    Đăng xuất</button>
+            </div>
+        </header>
+
+        <main class="dashboard-content">
+            <!-- Dynamic Date/Month Filter Panel -->
+            <section class="date-filter-section glass-panel animate-slide-down" style="animation-delay: 0.05s;">
+                <div class="date-filter-header">
+                    <span class="filter-title"><i class="fa-regular fa-calendar-days text-gradient-blue"></i> Bộ lọc
+                        thời gian</span>
+                    <span class="filter-description">Lọc dữ liệu thống kê tổng hợp và lịch sử nhận dạng</span>
+                </div>
+                <div class="date-filter-options">
+                    <div class="time-tabs">
+                        <button class="time-tab active" data-time-mode="today">Hôm nay</button>
+                        <button class="time-tab" data-time-mode="day">Theo ngày</button>
+                        <button class="time-tab" data-time-mode="range">Khoảng ngày</button>
+                        <button class="time-tab" data-time-mode="month">Theo tháng</button>
+                        <button class="time-tab" data-time-mode="all">Tất cả lịch sử</button>
+                    </div>
+
+                    <div class="time-inputs-container">
+                        <!-- Input for specific day -->
+                        <div class="time-input-group hidden" id="group-day">
+                            <label for="filter-input-day">Chọn ngày:</label>
+                            <div class="input-with-icon">
+                                <i class="fa-solid fa-calendar-day"></i>
+                                <input type="date" id="filter-input-day">
+                            </div>
+                        </div>
+
+                        <!-- Inputs for date range -->
+                        <div class="time-input-group hidden" id="group-range">
+                            <div class="range-inputs">
+                                <div class="range-field">
+                                    <label for="filter-input-start">Từ ngày:</label>
+                                    <div class="input-with-icon">
+                                        <i class="fa-solid fa-calendar-plus"></i>
+                                        <input type="date" id="filter-input-start">
+                                    </div>
+                                </div>
+                                <div class="range-field">
+                                    <label for="filter-input-end">Đến ngày:</label>
+                                    <div class="input-with-icon">
+                                        <i class="fa-solid fa-calendar-check"></i>
+                                        <input type="date" id="filter-input-end">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Input for month -->
+                        <div class="time-input-group hidden" id="group-month">
+                            <label for="filter-input-month">Chọn tháng:</label>
+                            <div class="input-with-icon">
+                                <i class="fa-solid fa-calendar-days"></i>
+                                <input type="month" id="filter-input-month">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="time-action-group">
+                        <button id="apply-time-filter" class="action-btn apply-btn"><i class="fa-solid fa-filter"></i>
+                            Lọc dữ liệu</button>
+                        <button id="reset-time-filter" class="action-btn reset-btn"><i
+                                class="fa-solid fa-arrows-rotate"></i> Làm mới</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="stats-grid animate-fade-in" style="animation-delay: 0.1s;">
+                <div class="stat-card glass-panel card-glow-blue">
+                    <div class="stat-card-info">
+                        <h3>Tổng phương tiện</h3>
+                        <p class="stat-number" id="stat-total-today">0</p>
+                    </div>
+                    <div class="stat-card-icon bg-gradient-blue">
+                        <i class="fa-solid fa-calculator"></i>
+                    </div>
+                </div>
+
+                <!-- Motorcycle Card -->
+                <div class="stat-card glass-panel card-glow-orange">
+                    <div class="stat-card-info">
+                        <h3>Xe máy</h3>
+                        <p class="stat-number" id="stat-motorbike-today">0</p>
+                    </div>
+                    <div class="stat-card-icon bg-gradient-orange">
+                        <i class="fa-solid fa-motorcycle"></i>
+                    </div>
+                </div>
+
+                <!-- Car Card -->
+                <div class="stat-card glass-panel card-glow-green">
+                    <div class="stat-card-info">
+                        <h3>Ô tô</h3>
+                        <p class="stat-number" id="stat-car-today">0</p>
+                    </div>
+                    <div class="stat-card-icon bg-gradient-green">
+                        <i class="fa-solid fa-car"></i>
+                    </div>
+                </div>
+
+                <!-- Other Vehicles Card -->
+                <div class="stat-card glass-panel card-glow-purple">
+                    <div class="stat-card-info">
+                        <h3>Xe tải</h3>
+                        <p class="stat-number" id="stat-other-today">0</p>
+                    </div>
+                    <div class="stat-card-icon bg-gradient-purple">
+                        <i class="fa-solid fa-truck-moving"></i>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Charts Section -->
+            <section class="charts-grid animate-fade-in"
+                style="animation-delay: 0.15s; margin-top: 5px; margin-bottom: 5px;">
+                <!-- Chart 1: Time Series Detections -->
+                <div class="chart-card glass-panel card-glow-blue">
+                    <div class="chart-header">
+                        <h3><i class="fa-solid fa-chart-line text-gradient-blue"></i> Tần suất nhận diện theo thời gian
+                        </h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="time-frequency-chart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Chart 2: Vehicle Distribution -->
+                <div class="chart-card glass-panel card-glow-green">
+                    <div class="chart-header">
+                        <h3><i class="fa-solid fa-chart-pie text-gradient-blue"></i> Phân loại phương tiện</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="vehicle-distribution-chart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Bottom Section: History List -->
+            <section class="history-section glass-panel animate-fade-in" style="animation-delay: 0.2s;">
+                <div class="section-header">
+                    <h3><i class="fa-solid fa-clock-rotate-left"></i> Lịch sử Nhận diện Hệ thống</h3>
+                    <div class="demo-badge hidden" id="demo-mode-badge"><i class="fa-solid fa-circle-exclamation"></i>
+                        Chế độ Demo (Không có DB)</div>
+                </div>
+
+                <!-- Filters & Search Controls -->
+                <div class="table-controls">
+                    <!-- Search Input -->
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                        <input type="text" id="search-plate" placeholder="Tìm kiếm biển số xe...">
+                    </div>
+
+                    <!-- Quick Filters -->
+                    <div class="filter-group">
+                        <button class="filter-btn active" data-filter="all">Tất cả</button>
+                        <button class="filter-btn" data-filter-type="Xe máy">Xe máy</button>
+                        <button class="filter-btn" data-filter-type="Ô tô">Ô tô</button>
+                        <button class="filter-btn" data-filter-type="Xe tải">Xe tải</button>
+                        <button class="filter-btn" data-filter-source="Ảnh">Ảnh</button>
+                        <button class="filter-btn" data-filter-source="Video">Video</button>
+                        <button class="filter-btn" data-filter-source="Webcam">Webcam</button>
+                    </div>
+                </div>
+
+                <!-- History Table Container -->
+                <div class="table-responsive">
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th width="60">STT</th>
+                                <th width="120">Loại xe</th>
+                                <th width="180">Biển số</th>
+                                <th width="150">Ảnh biển số</th>
+                                <th>Thời gian</th>
+                                <th width="120">Nguồn</th>
+                                <th width="80">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table-body">
+                            <!-- Injected dynamically by JS -->
+                            <tr>
+                                <td colspan="7" class="loading-td">
+                                    <div class="spinner-small"></div> Đang tải lịch sử nhận diện...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Pagination Controls -->
+                <div id="pagination-controls" class="pagination-container"></div>
+
+                <!-- Empty State -->
+                <div class="empty-state hidden" id="empty-state">
+                    <i class="fa-solid fa-inbox"></i>
+                    <p>Không tìm thấy bản ghi nhận dạng nào phù hợp!</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Image Lightbox Modal -->
+    <div class="lightbox-modal hidden" id="image-lightbox">
+        <span class="lightbox-close" id="lightbox-close-btn">&times;</span>
+        <img class="lightbox-content" id="lightbox-img" src="" alt="Zoomed license plate">
+        <div id="lightbox-caption">Chi tiết biển số</div>
+    </div>
+
+    <script src="/static/js/admin.js"></script>
+</body>
+
+</html>
